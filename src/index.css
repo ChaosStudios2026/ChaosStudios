@@ -1,0 +1,413 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #232324;
+  --color-secondary: #383a41;
+  --color-tertiary: #8e8e90;
+  --color-quaternary: #eeeeee;
+  --color-accent-green: #e0f27e;
+  --color-accent-blue: #0084ff;
+  --color-accent-secondary: #e5f2ff;
+  --color-border-soft: #00000024;
+  --color-wash: #0000000a;
+  --color-bg: #ffffff;
+  --color-bg-soft: #fafafa;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-tight: 'Inter Tight', 'Inter', sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Monaco, monospace;
+}
+
+/* ── Dark Mode CSS Custom Properties ─────────────────────── */
+:root {
+  --dm-bg: #ffffff;
+  --dm-bg-soft: #fafafa;
+  --dm-primary: #232324;
+  --dm-secondary: #383a41;
+  --dm-tertiary: #8e8e90;
+  --dm-border: rgba(0, 0, 0, 0.14);
+  --dm-wash: rgba(0, 0, 0, 0.04);
+  --dm-glass: rgba(255, 255, 255, 0.6);
+  --dm-card: #ffffff;
+  --dm-card-alt: #fafafa;
+  --dm-invert: #232324;
+  --dm-invert-text: #ffffff;
+  --dm-cursor: #232324;
+  --dm-ring-text: #232324;
+  --dm-accent-dot: #7cc05c;
+  --dm-scroll-thumb: rgba(0, 0, 0, 0.15);
+  --dm-scroll-thumb-hover: rgba(0, 0, 0, 0.3);
+  --dm-logo-filter: none;
+  --dm-logo-blend: multiply;
+}
+
+html.dark {
+  --dm-bg: #0a0a0b;
+  --dm-bg-soft: #111113;
+  --dm-primary: #f0f0f0;
+  --dm-secondary: #b0b0b4;
+  --dm-tertiary: #6b6b6e;
+  --dm-border: rgba(255, 255, 255, 0.1);
+  --dm-wash: rgba(255, 255, 255, 0.05);
+  --dm-glass: rgba(10, 10, 11, 0.7);
+  --dm-card: #141416;
+  --dm-card-alt: #111113;
+  --dm-invert: #f0f0f0;
+  --dm-invert-text: #0a0a0b;
+  --dm-cursor: #f0f0f0;
+  --dm-ring-text: #f0f0f0;
+  --dm-accent-dot: #7cc05c;
+  --dm-scroll-thumb: rgba(255, 255, 255, 0.15);
+  --dm-scroll-thumb-hover: rgba(255, 255, 255, 0.3);
+  --dm-logo-filter: invert(1);
+  --dm-logo-blend: screen;
+}
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--dm-bg);
+    color: var(--dm-primary);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dm-scroll-thumb) transparent;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  body::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  body::-webkit-scrollbar-thumb {
+    background: var(--dm-scroll-thumb);
+    border-radius: 3px;
+  }
+  body::-webkit-scrollbar-thumb:hover {
+    background: var(--dm-scroll-thumb-hover);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-green);
+    color: var(--dm-primary);
+  }
+}
+
+@layer utilities {
+  .font-mono { font-family: var(--font-mono); }
+  .font-serif { font-family: var(--font-serif); }
+  .font-tight { font-family: var(--font-tight); }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dm-tertiary);
+  }
+
+  .label-dark {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dm-primary);
+  }
+
+  .glass-light {
+    background: var(--dm-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .border-soft {
+    border-color: var(--dm-border);
+  }
+
+  .bg-wash {
+    background-color: var(--dm-wash);
+  }
+
+  .text-tertiary { color: var(--dm-tertiary); }
+  .text-secondary { color: var(--dm-secondary); }
+  .text-primary-color { color: var(--dm-primary); }
+
+  .dm-bg { background-color: var(--dm-bg); }
+  .dm-bg-soft { background-color: var(--dm-bg-soft); }
+  .dm-card { background-color: var(--dm-card); }
+  .dm-card-alt { background-color: var(--dm-card-alt); }
+  .dm-text { color: var(--dm-primary); }
+  .dm-border { border-color: var(--dm-border); }
+  .dm-invert-bg { background-color: var(--dm-invert); }
+  .dm-invert-text { color: var(--dm-invert-text); }
+}
+
+@keyframes spinner-ring-spin {
+  to { transform: rotate(-1turn); }
+}
+
+.text-ring {
+  --inner-angle: calc((360 / var(--total)) * 1deg);
+  --radius: calc((1.5 / sin(var(--inner-angle))) * -1ch);
+  animation: spinner-ring-spin 20s linear infinite;
+  display: block;
+  inset: 0;
+  position: absolute;
+  font-family: var(--font-mono);
+  color: var(--dm-ring-text);
+}
+
+.text-ring [style*="--index"] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-weight: 600;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(calc(var(--inner-angle) * var(--index))) translateY(var(--radius));
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.animate-float-soft { animation: float-soft 8s ease-in-out infinite; }
+.animate-pulse-soft { animation: pulse-soft 4s ease-in-out infinite; }
+.animate-marquee { animation: marquee 40s linear infinite; }
+.animate-blink { animation: blink 1.2s steps(2, start) infinite; }
+
+.side-line {
+  background: var(--dm-secondary);
+  height: 1px;
+  width: 60px;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  cursor: pointer;
+}
+.side-line:hover { width: 90px; background: var(--dm-primary); }
+.side-line.active { width: 120px; background: var(--dm-primary); }
+
+@media (min-width: 1200px) {
+  .side-line { width: 90px; }
+  .side-line.active { width: 140px; }
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--color-accent-green);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (hover: none) {
+  .custom-cursor { display: none !important; }
+}
+
+/* ─── iMac G3 Showcase ──────────────────────────────────────── */
+.imac-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
+}
+
+.imac-body {
+  background:
+    radial-gradient(ellipse at 30% 18%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 38%),
+    radial-gradient(ellipse at 70% 90%, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 60%),
+    linear-gradient(165deg, #b9e8e6 0%, #6cc5c2 32%, #3fa19d 68%, #2c7c79 100%);
+  box-shadow:
+    inset 0 4px 22px rgba(255,255,255,0.55),
+    inset 0 -8px 30px rgba(0,0,0,0.30),
+    0 30px 70px -20px rgba(0,0,0,0.55),
+    0 12px 30px -8px rgba(0,0,0,0.4);
+  transform-style: preserve-3d;
+}
+
+html.dark .imac-body {
+  background:
+    radial-gradient(ellipse at 30% 18%, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0) 38%),
+    radial-gradient(ellipse at 70% 90%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 60%),
+    linear-gradient(165deg, #6dadab 0%, #3a8784 32%, #1f6360 68%, #0e3d3b 100%);
+  box-shadow:
+    inset 0 4px 22px rgba(255,255,255,0.25),
+    inset 0 -8px 30px rgba(0,0,0,0.55),
+    0 30px 70px -20px rgba(0,0,0,0.85),
+    0 12px 30px -8px rgba(0,0,0,0.6);
+}
+
+.imac-bezel {
+  background:
+    radial-gradient(ellipse at 50% 50%, #1a1a1a 0%, #0a0a0a 70%, #000 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(255,255,255,0.04),
+    inset 0 0 24px rgba(0,0,0,0.9),
+    inset 0 0 0 12px #000;
+  border-radius: 20px / 24px;
+}
+
+.imac-screen {
+  background: #0d0d10;
+  border-radius: 12px / 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.08),
+    inset 0 0 60px rgba(0,0,0,0.7);
+  position: relative;
+  overflow: hidden;
+}
+
+.imac-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.025) 0px,
+      rgba(255,255,255,0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  pointer-events: none;
+  z-index: 5;
+}
+.imac-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 18%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 55%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.imac-stand {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.05) 30%, rgba(0,0,0,0.15) 100%),
+    linear-gradient(165deg, #b9e8e6 0%, #6cc5c2 50%, #3fa19d 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,0.5),
+    inset 0 -8px 16px rgba(0,0,0,0.3),
+    0 12px 30px -10px rgba(0,0,0,0.5);
+}
+
+html.dark .imac-stand {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.02) 30%, rgba(0,0,0,0.4) 100%),
+    linear-gradient(165deg, #6dadab 0%, #3a8784 50%, #1f6360 100%);
+}
+
+.imac-led {
+  background: radial-gradient(circle, #c4f04a 0%, #6dba1a 60%, #305a08 100%);
+  box-shadow:
+    0 0 8px rgba(196, 240, 74, 0.9),
+    0 0 16px rgba(196, 240, 74, 0.5),
+    inset 0 0 4px rgba(255,255,255,0.6);
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 1; }
+  48% { opacity: 0.92; }
+  49% { opacity: 1; }
+  72% { opacity: 1; }
+  73% { opacity: 0.96; }
+  74% { opacity: 1; }
+}
+
+.crt-flicker {
+  animation: crt-flicker 6s infinite;
+}
+
+.menubar-grad {
+  background: linear-gradient(180deg, #f3f3f3 0%, #d8d8d8 50%, #c5c5c5 100%);
+  border-bottom: 1px solid #888;
+  color: #1a1a1a;
+}
+
+.titlebar-grad {
+  background: repeating-linear-gradient(
+    to bottom,
+    #d4d4d4 0px,
+    #d4d4d4 1px,
+    #f0f0f0 1px,
+    #f0f0f0 2px
+  );
+  border-bottom: 1px solid #888;
+}
+
+header, footer, nav, section, div, a, span, p, h1, h2, h3, h4, button, input, textarea {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+.logo-adaptive {
+  mix-blend-mode: multiply;
+  filter: none;
+  transition: filter 0.35s ease;
+}
+
+html.dark .logo-adaptive {
+  mix-blend-mode: screen;
+  filter: invert(1);
+}
+
+/* Mobile usability tweaks for the iMac UI without changing the visual direction */
+@media (max-width: 640px) {
+  .imac-stage {
+    perspective: none;
+  }
+
+  .imac-body {
+    box-shadow:
+      inset 0 3px 16px rgba(255,255,255,0.45),
+      inset 0 -6px 18px rgba(0,0,0,0.25),
+      0 16px 32px -14px rgba(0,0,0,0.42);
+  }
+
+  .imac-bezel {
+    border-radius: 14px / 16px;
+  }
+
+  .imac-screen {
+    border-radius: 8px / 10px;
+  }
+
+  .imac-screen::before,
+  .imac-screen::after {
+    opacity: 0.6;
+  }
+}
