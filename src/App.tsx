@@ -1262,7 +1262,7 @@ function ProjectOverlay({ project, onClose }: { project: Project | null; onClose
                 <h1 className="font-serif text-5xl md:text-7xl text-primary-color leading-tight">{project.title}</h1>
               </div>
               <a
-                href="#" onClick={(e) => e.preventDefault()} data-cursor="hover"
+                href="https://www.instagram.com/thechaosstudios_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" data-cursor="hover"
                 className="hidden md:flex items-center gap-1.5 font-mono text-[11px] uppercase border border-soft text-primary-color px-3 py-2 hover:dm-invert-bg hover:dm-invert-text transition-colors"
               >
                 Open Archive <ArrowUpRight size={12} strokeWidth={2.5} />
