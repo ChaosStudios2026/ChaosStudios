@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useState, useEffect, useRef, createContext, useContext } from "react";
+import { memo, useState, useEffect, useRef, useMemo, createContext, useContext } from "react";
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValue, useTransform } from "framer-motion";
 import { ArrowUpRight, ArrowRight, X, Plus, Minus, Sun, Moon, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { sendInquiryEmail, type InquiryFormData } from "./utils/inquiry";
@@ -50,6 +50,40 @@ const SECTIONS = [
   { id: "studio", label: "Studio" },
   { id: "contact", label: "Contact" },
 ];
+
+const RING_TEXT = "CREATE • DISRUPT • CONNECT • CHAOS MEDIA • CREATE • DISRUPT • CONNECT • CHAOS MEDIA • ";
+
+const SERVICES = [
+  { num: "01", title: "Brand Identity", desc: "Logo systems, typography, voice, and visual languages built to last." },
+  { num: "02", title: "Web Design & Engineering", desc: "From marketing sites to design systems, shipped end-to-end." },
+  { num: "03", title: "Product Design", desc: "Apps and SaaS interfaces grounded in research and craft." },
+  { num: "04", title: "Film & Motion", desc: "Cinematic storytelling, brand films, and motion graphics." },
+  { num: "05", title: "Campaign", desc: "Integrated campaigns spanning film, photography, and OOH." },
+  { num: "06", title: "Creative Direction", desc: "Strategic creative leadership for complex, ambitious work." },
+];
+
+const PROCESS_STEPS = [
+  { num: "01", title: "Discover", text: "We start by listening. Workshops, audits, and immersion to understand your business and the people you serve." },
+  { num: "02", title: "Define", text: "We translate insights into direction — clear strategy, measurable goals, and a creative brief that focuses the work." },
+  { num: "03", title: "Design", text: "We design in the open. Iterative concepts, presented in living prototypes, refined together as the system takes shape." },
+  { num: "04", title: "Deliver", text: "We ship and stay. Production, launch, and ongoing support to make sure the work performs in the real world." },
+];
+
+const STUDIO_STATS = [
+  { n: "10+", l: "Projects shipped" },
+  { n: "2 yrs", l: "Of practice" },
+  { n: "100%", l: "Creativity" },
+  { n: "92%", l: "Client retention" },
+];
+
+const STUDIO_CLIENTS = [
+  "International Youth Congress",
+  "Love at First Print",
+  "City Montessori School",
+  "First5",
+];
+
+const BUDGET_OPTIONS = ["< 10k", "10-25k", "25-50k", "50k+"];
 
 // ─── Portfolio file system ─────────────────────────────────────
 // Add files to these folders and rebuild:
@@ -183,27 +217,29 @@ function CustomCursor() {
   const sx = useSpring(x, { damping: 30, stiffness: 500, mass: 0.4 });
   const sy = useSpring(y, { damping: 30, stiffness: 500, mass: 0.4 });
   const [hovering, setHovering] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const raf = useRef<number | null>(null);
 
   useEffect(() => {
     const move = (e: MouseEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
-      const target = e.target as HTMLElement;
-      const interactive = target.closest("a, button, [data-cursor='hover']");
-      setHovering(!!interactive);
-      const insideIMac = target.closest(".imac-screen, .imac-body");
-      setHidden(!!insideIMac);
+      if (raf.current) cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(() => {
+        x.set(e.clientX);
+        y.set(e.clientY);
+        const target = e.target as HTMLElement;
+        const interactive = target.closest("a, button, [data-cursor='hover']");
+        setHovering(!!interactive);
+      });
     };
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
+    window.addEventListener("mousemove", move, { passive: true });
+    return () => {
+      if (raf.current) cancelAnimationFrame(raf.current);
+      window.removeEventListener("mousemove", move);
+    };
   }, [x, y]);
-
-  if (hidden) return null;
 
   return (
     <motion.div
-      className="custom-cursor fixed top-0 left-0 pointer-events-none z-[9998] hidden lg:block"
+      className="custom-cursor fixed top-0 left-0 pointer-events-none z-[9998] lg:block"
       style={{ x: sx, y: sy }}
     >
       <motion.div
@@ -230,16 +266,23 @@ function AmbientDot({ x, y, strength, size = 4 }: { x: number; y: number; streng
   const my = useMotionValue(0);
   const sx = useSpring(mx, { damping: 28, stiffness: 90, mass: 0.8 });
   const sy = useSpring(my, { damping: 28, stiffness: 90, mass: 0.8 });
+  const raf = useRef<number | null>(null);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
-      const nx = e.clientX / window.innerWidth - 0.5;
-      const ny = e.clientY / window.innerHeight - 0.5;
-      mx.set(nx * strength);
-      my.set(ny * strength);
+      if (raf.current) cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(() => {
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        mx.set(nx * strength);
+        my.set(ny * strength);
+      });
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      if (raf.current) cancelAnimationFrame(raf.current);
+      window.removeEventListener("mousemove", onMove);
+    };
   }, [mx, my, strength]);
 
   return (
@@ -270,15 +313,22 @@ function AmbientInteractions() {
   const layerY = useSpring(useTransform(my, [-0.5, 0.5], [-12, 12]), { damping: 34, stiffness: 80 });
   const gridRotate = useSpring(useTransform(mx, [-0.5, 0.5], [-1.2, 1.2]), { damping: 40, stiffness: 70 });
 
+  const raf = useRef<number | null>(null);
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      mx.set(e.clientX / window.innerWidth - 0.5);
-      my.set(e.clientY / window.innerHeight - 0.5);
+      if (raf.current) cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(() => {
+        cursorX.set(e.clientX);
+        cursorY.set(e.clientY);
+        mx.set(e.clientX / window.innerWidth - 0.5);
+        my.set(e.clientY / window.innerHeight - 0.5);
+      });
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      if (raf.current) cancelAnimationFrame(raf.current);
+      window.removeEventListener("mousemove", onMove);
+    };
   }, [cursorX, cursorY, mx, my]);
 
   return (
@@ -536,8 +586,7 @@ function SideMenu({ activeSection, onNavigate }: { activeSection: string; onNavi
 //  HERO INTRO
 // ─────────────────────────────────────────────────────────────
 function Intro() {
-  const ringText = "CREATE • DISRUPT • CONNECT • CHAOS MEDIA • CREATE • DISRUPT • CONNECT • CHAOS MEDIA • ";
-  const ringChars = ringText.split("");
+  const ringChars = useMemo(() => RING_TEXT.split(""), []);
 
   return (
     <section id="intro" className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-32">
@@ -1093,7 +1142,7 @@ function PortfolioMacShowcase() {
   const renderDesktop = () => (
     <div className="absolute inset-0 bg-[#e9e6dc] p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 content-start overflow-auto">
       {PORTFOLIO_FOLDERS.map((folder) => (
-        <button key={folder.id} onClick={() => openFolder(folder)} className="group flex flex-col items-center gap-1 p-1 rounded active:bg-[#3875d9] sm:hover:bg-[#3875d9] active:text-white sm:hover:text-white transition-colors touch-manipulation">
+        <button key={folder.id} onClick={() => openFolder(folder)} className="group flex flex-col items-center gap-1 p-1 rounded w-full active:bg-[#3875d9] hover:bg-[#3875d9] active:text-white hover:text-white transition-colors touch-manipulation">
           <div className="relative w-14 h-10 sm:w-16 sm:h-12 rounded-md bg-[#f6d46b] border border-[#bd9c35] shadow-md before:absolute before:left-2 before:-top-2 before:w-6 sm:before:w-7 before:h-3 before:rounded-t-md before:bg-[#f1cc5c] before:border before:border-[#bd9c35]" />
           <span className="font-mono text-[9px] sm:text-[10px] text-center text-[#1a1a1a] group-hover:text-white">{folder.name}</span>
           <span className="font-mono text-[7px] sm:text-[8px] text-[#666] group-hover:text-white/80">{folder.files.length} items</span>
@@ -1121,7 +1170,7 @@ function PortfolioMacShowcase() {
       ) : (
         <div className="flex-1 p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 content-start overflow-y-auto">
           {folder.files.map((file) => (
-            <button key={file.id} onClick={() => openFile(folder, file)} className="group flex flex-col items-center gap-1 p-1 rounded active:bg-[#3875d9] sm:hover:bg-[#3875d9] active:text-white sm:hover:text-white transition-colors touch-manipulation">
+            <button key={file.id} onClick={() => openFile(folder, file)} className="group flex flex-col items-center gap-1 p-1 rounded active:bg-[#3875d9] hover:bg-[#3875d9] active:text-white hover:text-white transition-colors touch-manipulation">
               <div className={`w-14 h-14 sm:w-16 sm:h-16 border border-[#ccc] rounded shadow-sm overflow-hidden flex items-center justify-center ${file.kind === "video" ? "bg-[#111]" : "bg-white"}`}>{iconForFile(file)}</div>
               <span className="text-[9px] sm:text-[10px] font-mono text-center leading-tight line-clamp-2 text-[#1a1a1a] group-hover:text-white">{file.name}</span>
             </button>
@@ -1134,7 +1183,7 @@ function PortfolioMacShowcase() {
   const renderFile = (file: MacFile) => (
     <div className="absolute inset-0 bg-[#e9e6dc] flex items-center justify-center">
       {file.kind === "image" && <img src={file.src} alt={file.name} className="w-full h-full object-contain" loading="lazy" decoding="async" />}
-      {file.kind === "video" && <video src={file.src} className="w-full h-full bg-black" controls playsInline preload="metadata" />}
+      {file.kind === "video" && <video src={file.src} className="w-full h-full bg-black" controls playsInline preload="none" />}
       {file.kind === "text" && (
         <div className="w-full h-full bg-white text-[#1a1a1a] overflow-auto p-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap">
           {file.content || "Empty text file."}
@@ -1287,14 +1336,6 @@ function ProjectOverlay({ project, onClose }: { project: Project | null; onClose
 //  SERVICES
 // ─────────────────────────────────────────────────────────────
 function Services() {
-  const services = [
-    { num: "01", title: "Brand Identity", desc: "Logo systems, typography, voice, and visual languages built to last." },
-    { num: "02", title: "Web Design & Engineering", desc: "From marketing sites to design systems, shipped end-to-end." },
-    { num: "03", title: "Product Design", desc: "Apps and SaaS interfaces grounded in research and craft." },
-    { num: "04", title: "Film & Motion", desc: "Cinematic storytelling, brand films, and motion graphics." },
-    { num: "05", title: "Campaign", desc: "Integrated campaigns spanning film, photography, and OOH." },
-    { num: "06", title: "Creative Direction", desc: "Strategic creative leadership for complex, ambitious work." },
-  ];
   const [open, setOpen] = useState<string | null>("01");
 
   return (
@@ -1308,7 +1349,7 @@ function Services() {
         </div>
 
         <div className="border-t border-soft">
-          {services.map((s) => (
+          {SERVICES.map((s) => (
             <motion.div key={s.num} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="border-b border-soft">
               <button
                 data-cursor="hover"
@@ -1344,13 +1385,6 @@ function Services() {
 //  PROCESS
 // ─────────────────────────────────────────────────────────────
 function Process() {
-  const steps = [
-    { num: "01", title: "Discover", text: "We start by listening. Workshops, audits, and immersion to understand your business and the people you serve." },
-    { num: "02", title: "Define", text: "We translate insights into direction — clear strategy, measurable goals, and a creative brief that focuses the work." },
-    { num: "03", title: "Design", text: "We design in the open. Iterative concepts, presented in living prototypes, refined together as the system takes shape." },
-    { num: "04", title: "Deliver", text: "We ship and stay. Production, launch, and ongoing support to make sure the work performs in the real world." },
-  ];
-
   return (
     <section id="process" className="relative px-4 md:px-6 py-32">
       <div className="max-w-6xl mx-auto">
@@ -1365,7 +1399,7 @@ function Process() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-4">
-          {steps.map((s, i) => (
+          {PROCESS_STEPS.map((s, i) => (
             <motion.div key={s.num} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: i * 0.1 }} className="relative pt-6 border-t border-soft">
               <div className="absolute top-0 left-0 w-12 h-px dm-invert-bg" />
               <div className="font-mono text-[11px] uppercase tracking-wider text-tertiary mb-4">{s.num}</div>
@@ -1383,20 +1417,6 @@ function Process() {
 //  STUDIO
 // ─────────────────────────────────────────────────────────────
 function Studio() {
-  const stats = [
-    { n: "10+", l: "Projects shipped" },
-    { n: "2 yrs", l: "Of practice" },
-    { n: "100%", l: "Creativity" },
-    { n: "92%", l: "Client retention" },
-  ];
-
-  const clients = [
-    "International Youth Congress",
-    "Love at First Print",
-    "City Montessori School",
-    "First5",
-  ];
-
   return (
     <section id="studio" className="relative px-4 md:px-6 py-32 dm-bg-soft">
       <div className="max-w-6xl mx-auto">
@@ -1415,7 +1435,7 @@ function Studio() {
           </div>
 
           <div className="grid grid-cols-2 gap-px border border-soft self-end" style={{ backgroundColor: "var(--dm-border)" }}>
-            {stats.map((s) => (
+            {STUDIO_STATS.map((s) => (
               <div key={s.l} className="dm-card p-6">
                 <div className="font-serif text-4xl md:text-5xl text-primary-color mb-2">{s.n}</div>
                 <div className="font-mono text-[10px] uppercase tracking-wider text-tertiary">{s.l}</div>
@@ -1429,7 +1449,7 @@ function Studio() {
           <div className="label mb-4">Selected Clients</div>
           <div className="flex overflow-hidden">
             <div className="flex animate-marquee whitespace-nowrap shrink-0">
-              {[...clients, ...clients, ...clients].map((c, i) => (
+              {[...STUDIO_CLIENTS, ...STUDIO_CLIENTS, ...STUDIO_CLIENTS].map((c, i) => (
                 <span key={i} className="font-serif italic text-2xl md:text-4xl text-primary-color mx-6 inline-flex items-center gap-6">
                   {c} <span className="text-[#e0f27e]">✦</span>
                 </span>
@@ -1557,7 +1577,7 @@ function ContactForm() {
       <div>
         <label className="label block mb-2">Budget Range</label>
         <div className="flex flex-wrap gap-2">
-          {["< 10k", "10-25k", "25-50k", "50k+"].map((b) => (
+          {BUDGET_OPTIONS.map((b) => (
             <button
               key={b} type="button" data-cursor="hover"
               onClick={() => setForm({ ...form, budget: b })}
